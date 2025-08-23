@@ -1,3 +1,4 @@
+import axios from "axios";
 import { useEffect, useRef, useState } from "react";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { Link } from "react-router-dom";
@@ -10,96 +11,21 @@ const NewArrivals = () => {
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
 
-  const newArrivals = [
-    {
-      _id: "1",
-      name: "Product 1",
-      price: 42,
-      images: [
-        {
-          url: "https://picsum.photos/200?random=1",
-          altText: "Image 1",
-        },
-      ],
-    },
-    {
-      _id: "2",
-      name: "Product 1",
-      price: 42,
-      images: [
-        {
-          url: "https://picsum.photos/200?random=2",
-          altText: "Image 1",
-        },
-      ],
-    },
-    {
-      _id: "3",
-      name: "Product 1",
-      price: 42,
-      images: [
-        {
-          url: "https://picsum.photos/200?random=3",
-          altText: "Image 1",
-        },
-      ],
-    },
-    {
-      _id: "4",
-      name: "Product 1",
-      price: 42,
-      images: [
-        {
-          url: "https://picsum.photos/200?random=4",
-          altText: "Image 1",
-        },
-      ],
-    },
-    {
-      _id: "5",
-      name: "Product 1",
-      price: 42,
-      images: [
-        {
-          url: "https://picsum.photos/200?random=5",
-          altText: "Image 1",
-        },
-      ],
-    },
-    {
-      _id: "6",
-      name: "Product 1",
-      price: 42,
-      images: [
-        {
-          url: "https://picsum.photos/200?random=6",
-          altText: "Image 1",
-        },
-      ],
-    },
-    {
-      _id: "7",
-      name: "Product 1",
-      price: 42,
-      images: [
-        {
-          url: "https://picsum.photos/200?random=7",
-          altText: "Image 1",
-        },
-      ],
-    },
-    {
-      _id: "8",
-      name: "Product 1",
-      price: 42,
-      images: [
-        {
-          url: "https://picsum.photos/200?random=8",
-          altText: "Image 1",
-        },
-      ],
-    },
-  ];
+  const [newArrivals, setNewArrivals] = useState([]);
+
+  useEffect(() => {
+    const fetchNewArrivals = async () => {
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_BACKEND_URL}/api/products/new-arrivals`
+        );
+        setNewArrivals(response.data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    fetchNewArrivals();
+  }, []);
 
   const handleMouseDown = (e) => {
     setIsDragging(true);
@@ -144,7 +70,7 @@ const NewArrivals = () => {
       updateScrollButtons();
       return () => container.removeEventListener("scroll", updateScrollButtons);
     }
-  });
+  }, [newArrivals]);
 
   return (
     <section className="py-16 px-4 lg:px-0">

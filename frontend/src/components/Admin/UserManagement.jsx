@@ -1,15 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { addUser, deleteUser, fetchUsers, updateUser } from "../../redux/slices/adminSlice";
 
 const UserManagement = () => {
-  const users = [
-    {
-      _id: 1,
-      name: "John Doe",
-      email: "john@example.com",
-      role: "admin",
-    },
-  ];
-  const [FormData, setFormData] = useState({
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const { user } = useSelector((state) => state.auth);
+  const { users, loading, error } = useSelector((state) => state.admin);
+  
+  // const adminState = useSelector((state) => state.admin);
+  // console.log("Admin state:", adminState.users);
+  
+
+  useEffect(() => {
+    if (user && user.role !== "admin") {
+      navigate("/");
+    }
+  }, [user, navigate]);
+
+  useEffect(() => {
+    if (user?.role === "admin") {
+      dispatch(fetchUsers());
+    }
+  }, [user, dispatch]);
+
+  const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
@@ -18,13 +35,14 @@ const UserManagement = () => {
 
   const handleChange = (e) => {
     setFormData({
-      ...FormData,
+      ...formData,
       [e.target.name]: e.target.value,
     });
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    dispatch(addUser(formData));
     //reset form after Submission
     setFormData({
       name: "",
@@ -34,18 +52,20 @@ const UserManagement = () => {
     });
   };
 
+  const handleRoleChange = (userId, newRole) => {
+    dispatch(updateUser({ id: userId, role: newRole }));
+  };
   const handleDeleteUser = (userId) => {
     if (window.confirm("Are you sure you want to delete this user?")) {
-      console.log({ id: userId });
+      dispatch(deleteUser(userId));
     }
   };
 
-  const handleRoleChange = (userId, newRole) => {
-    console.log({ id: userId, role: newRole });
-  };
   return (
     <div className="max-w-7xl mx-auto p-6">
       <h2 className="text-2xl font-bold mb-4">User Management</h2>
+      {loading && <p>Loading...</p>}
+      {error && <p className="text-red-500">{error}</p>}
       {/* add new user form */}
       <div className="p-6 rounded-lg mb-6">
         <h3 className="text-lg font-bold mb-4">Add New User</h3>
@@ -55,7 +75,7 @@ const UserManagement = () => {
             <input
               type="text"
               name="name"
-              value={FormData.name}
+              value={formData.name}
               onChange={handleChange}
               className="w-full p-2 border rounded"
             />
@@ -65,7 +85,7 @@ const UserManagement = () => {
             <input
               type="email"
               name="email"
-              value={FormData.email}
+              value={formData.email}
               onChange={handleChange}
               className="w-full p-2 border rounded"
             />
@@ -75,7 +95,7 @@ const UserManagement = () => {
             <input
               type="password"
               name="password"
-              value={FormData.password}
+              value={formData.password}
               onChange={handleChange}
               className="w-full p-2 border rounded"
             />
@@ -84,7 +104,7 @@ const UserManagement = () => {
             <label className="block text-gray-700">Role</label>
             <select
               name="role"
-              value={FormData.role}
+              value={formData.role}
               onChange={handleChange}
               className="w-full p-2 border rounded"
             >
